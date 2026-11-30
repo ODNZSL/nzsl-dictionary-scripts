@@ -115,6 +115,10 @@ def fetch_gloss_assets(data, database_filename, output_folder, download=True):
       """
   )
 
+  # Signbank's asset export covers every gloss, not just published ones,
+  # so skip any asset whose gloss isn't in the words table
+  word_ids = {row[0] for row in db.execute('SELECT id FROM words')}
+
   for entry in data:
     print(f'{entry["Gloss"]} ({entry["Video_type"]})', end=' ')
     gloss_parts = entry['Gloss'].split(':')
@@ -123,6 +127,10 @@ def fetch_gloss_assets(data, database_filename, output_folder, download=True):
       continue
 
     gloss_id = gloss_parts[-1]
+    if gloss_id not in word_ids:
+      print('skipped - gloss not in words')
+      continue
+
     video_type = entry['Video_type']
     url = entry['Videofile']
 
@@ -191,20 +199,6 @@ def fetch_gloss_assets(data, database_filename, output_folder, download=True):
 
 # Modify filenames to match the Android requirements (lowercase a-z and _ only)
 # Since iOS uses the same underlying data, update iOS to use the same image names.
-
-
-def prune_orphan_assets(database_filename):
-  db = sqlite3.connect(database_filename)
-  cursor = db.cursor()
-  cursor.execute(
-    """
-        DELETE FROM videos
-        WHERE videos.word_id NOT IN (SELECT words.id FROM words);
-        """
-  )
-  deleted_records = cursor.rowcount
-  db.commit()
-  print(f'Pruned {deleted_records} assets not associated with a word')
 
 
 def normalize_asset_filename(filename):
