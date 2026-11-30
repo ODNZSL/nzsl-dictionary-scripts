@@ -184,8 +184,9 @@ def fetch_gloss_assets(data, database_filename, output_folder, download=True):
         'display_order': entry['Version'],
       },
     )
-    db.commit()
     print('added to database')
+
+  db.commit()
 
 
 # Modify filenames to match the Android requirements (lowercase a-z and _ only)
@@ -341,8 +342,7 @@ def add_topics(entry, db):
     if not topic_name:
       continue
     db.execute(
-      'INSERT INTO topics VALUES (:name) ON CONFLICT DO NOTHING',
-      {'name': topic_name},
+      'INSERT INTO topics VALUES (:name) ON CONFLICT DO NOTHING', {'name': topic_name}
     )
     db.execute(
       'INSERT INTO word_topics VALUES (:word_id, :topic_name) ON CONFLICT DO NOTHING',
