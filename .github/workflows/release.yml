@@ -21,24 +21,29 @@ jobs:
       'Extracts and prepares Signbank database data, bypassing asset processing'
     # prettier-ignore
     environment: ${{ github.event_name == 'schedule' && 'Production' || github.event.inputs.environment }}
+    env:
+      # prettier-ignore
+      ENVIRONMENT: ${{ github.event_name == 'schedule' && 'Production' || github.event.inputs.environment }}
+      # prettier-ignore
+      RELEASE_ASSETS: ${{ github.event_name == 'schedule' || github.event.inputs.release_assets }}
     steps:
       - name: Get current date
-        if: github.event_name == 'schedule' || inputs.release_assets
+        if: env.RELEASE_ASSETS == 'true'
         id: date
         run: echo "date=$(date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
       - name: Export Signbank database
         run: |
-          if [[ "${{ github.event.inputs.environment }}" == "Production" ]]; then
-            if [[ "${{ github.event.inputs.release_assets }}" == "true" ]]; then
+          if [[ "$ENVIRONMENT" == "Production" ]]; then
+            if [[ "$RELEASE_ASSETS" == "true" ]]; then
               make build update_signbank_assets
             else
               make build update_signbank_database
             fi
-          elif [[ "${{ github.event.inputs.environment }}" == "Prerelease" ]]; then
+          elif [[ "$ENVIRONMENT" == "Prerelease" ]]; then
             make build update_signbank_prerelease_database
           else
-            echo "Unknown environment: ${{ github.event.inputs.environment }}"
+            echo "Unknown environment: $ENVIRONMENT"
             exit 1
           fi
         env:
@@ -48,7 +53,7 @@ jobs:
           SIGNBANK_WEB_READY_TAG_ID: ${{ vars.SIGNBANK_WEB_READY_TAG_ID }}
       - uses: ./.github/actions/release_database
         with:
-          environment: ${{ github.event.inputs.environment }}
+          environment: ${{ env.ENVIRONMENT }}
           aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
           aws_region: ${{ vars.AWS_REGION }}
           aws_s3_bucket_name: ${{ secrets.AWS_S3_BUCKET_NAME }}
