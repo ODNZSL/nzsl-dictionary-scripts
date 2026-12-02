@@ -5,6 +5,33 @@ inputs:
   environment:
     description: 'The date to mark the release as-of'
     required: true
+  aws_role_arn:
+    description: ''
+    required: true
+  aws_region:
+    description: ''
+    required: true
+  aws_s3_bucket_name:
+    description: ''
+    required: true
+  aws_s3_deployment_path:
+    description: ''
+    required: true
+  aws_s3_deployment_acl:
+    description: ''
+    required: true
+  heroku_dictionary_api_token:
+    description: ''
+    required: true
+  heroku_dictionary_app_name:
+    description: ''
+    required: true
+  heroku_share_api_token:
+    description: ''
+    required: true
+  heroku_share_app_name:
+    description: ''
+    required: true
 
 runs:
   using: composite
@@ -12,13 +39,13 @@ runs:
     - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v4
       with:
-        role-to-assume: '${{ secrets.AWS_ROLE_ARN }}'
+        role-to-assume: '${{ inputs.aws_role_arn }}'
         role-session-name: nzsl-dictionary-scripts-extract
-        aws-region: '${{ vars.AWS_REGION }}'
+        aws-region: '${{ inputs.aws_region }}'
     - name: Upload nzsl.db to S3
       shell: bash
       run: |
-        aws s3 cp ./nzsl.db s3://${{ secrets.AWS_S3_BUCKET_NAME }}/${{ secrets.AWS_S3_DEPLOYMENT_PATH }}/nzsl.db --acl ${{ secrets.AWS_S3_DEPLOYMENT_ACL }}
+        aws s3 cp ./nzsl.db s3://${{ inputs.aws_s3_bucket_name }}/${{ inputs.aws_s3_deployment_path }}/nzsl.db --acl ${{ inputs.aws_s3_deployment_acl }}
     - name: Upload nzsl.db
       if: inputs.environment == 'Production'
       uses: actions/upload-artifact@v4
@@ -36,5 +63,5 @@ runs:
     - name: Restart Heroku application(s)
       shell: bash
       run: |
-        HEROKU_API_KEY=${{ secrets.HEROKU_DICTIONARY_API_TOKEN }} heroku restart --app ${{ secrets.HEROKU_DICTIONARY_APP_NAME }}
-        HEROKU_API_KEY=${{ secrets.HEROKU_SHARE_API_TOKEN }} heroku restart --app ${{ secrets.HEROKU_SHARE_APP_NAME }}
+        HEROKU_API_KEY=${{ inputs.heroku_dictionary_api_token }} heroku restart --app ${{ inputs.heroku_dictionary_app_name }}
+        HEROKU_API_KEY=${{ inputs.heroku_share_api_token }} heroku restart --app ${{ inputs.heroku_share_app_name }}

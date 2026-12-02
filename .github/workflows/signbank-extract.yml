@@ -20,3 +20,5 @@ jobs:
       - uses: ./.github/actions/release_assets
         with:
           date: ${{ steps.date.outputs.date }}
+          slack_webhook: ${{ secrets.SLACK_WEBHOOK }}
+          slack_channel: ${{ secrets.SLACK_CHANNEL }}

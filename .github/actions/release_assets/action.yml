@@ -5,6 +5,12 @@ inputs:
   date:
     description: 'The date to mark the release as-of'
     required: true
+  slack_webhook:
+    description: ''
+    required: true
+  slack_channel:
+    description: ''
+    required: true
 
 runs:
   using: composite
@@ -15,7 +21,7 @@ runs:
       id: create_release
       uses: actions/create-release@v1
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # This token is provided by Actions, you do not need to create your own token
+        GITHUB_TOKEN: ${{ github.token }} # This token is provided by Actions, you do not need to create your own token
       with:
         tag_name: signbank-${{ inputs.date }}
         release_name:
@@ -32,7 +38,7 @@ runs:
     - name: Upload Release Asset
       uses: actions/upload-release-asset@v1
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_TOKEN: ${{ github.token }}
       with:
         upload_url: ${{ steps.create_release.outputs.upload_url }}
         asset_path: ./assets.tar.gz
@@ -41,7 +47,7 @@ runs:
     - name: Upload Release Asset
       uses: actions/upload-release-asset@v1
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_TOKEN: ${{ github.token }}
       with:
         upload_url: ${{ steps.create_release.outputs.upload_url }}
         asset_path: ./nzsl.db
@@ -50,7 +56,7 @@ runs:
     - name: Upload Release Asset
       uses: actions/upload-release-asset@v1
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_TOKEN: ${{ github.token }}
       with:
         upload_url: ${{ steps.create_release.outputs.upload_url }}
         asset_path: ./nzsl.dat
@@ -74,8 +80,8 @@ runs:
       if: always()
       uses: rtCamp/action-slack-notify@v2
       env:
-        SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
-        SLACK_CHANNEL: ${{ secrets.SLACK_CHANNEL }}
+        SLACK_WEBHOOK: ${{ inputs.SLACK_WEBHOOK }}
+        SLACK_CHANNEL: ${{ inputs.SLACK_CHANNEL }}
         SLACK_ICON: https://github.com/ackama.png?size=48
         SLACK_USERNAME: 'Signbank Exporter'
         SLACK_FOOTER: ''

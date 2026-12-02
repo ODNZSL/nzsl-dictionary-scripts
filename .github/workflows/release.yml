@@ -49,6 +49,16 @@ jobs:
       - uses: ./.github/actions/release_database
         with:
           environment: ${{ github.event.inputs.environment }}
+          aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
+          aws_region: ${{ vars.AWS_REGION }}
+          aws_s3_bucket_name: ${{ secrets.AWS_S3_BUCKET_NAME }}
+          aws_s3_deployment_path: ${{ secrets.AWS_S3_DEPLOYMENT_PATH }}
+          aws_s3_deployment_acl: ${{ secrets.AWS_S3_DEPLOYMENT_ACL }}
+          heroku_dictionary_api_token:
+            ${{ secrets.HEROKU_DICTIONARY_API_TOKEN }}
+          heroku_dictionary_app_name: ${{ secrets.HEROKU_DICTIONARY_APP_NAME }}
+          heroku_share_api_token: ${{ secrets.HEROKU_SHARE_API_TOKEN }}
+          heroku_share_app_name: ${{ secrets.HEROKU_SHARE_APP_NAME }}
       - uses: ./.github/actions/release_assets
         if: steps.date.outcome == 'success'
         with:
