@@ -5,12 +5,6 @@ inputs:
   date:
     description: 'The date to mark the release as-of'
     required: true
-  slack_webhook:
-    description: ''
-    required: true
-  slack_channel:
-    description: ''
-    required: true
 
 runs:
   using: composite
@@ -76,15 +70,3 @@ runs:
         git add LATEST_RELEASE_DATE
         git commit -m "Release ${{ inputs.date }}"
         git push
-    - name: Report to Slack
-      if: always()
-      uses: rtCamp/action-slack-notify@v2
-      env:
-        SLACK_WEBHOOK: ${{ inputs.SLACK_WEBHOOK }}
-        SLACK_CHANNEL: ${{ inputs.SLACK_CHANNEL }}
-        SLACK_ICON: https://github.com/ackama.png?size=48
-        SLACK_USERNAME: 'Signbank Exporter'
-        SLACK_FOOTER: ''
-        SLACK_COLOR: ${{ job.status }}
-        SLACK_MESSAGE:
-          "${{ format('{0} job result: {1}', github.job, job.status) }}"
