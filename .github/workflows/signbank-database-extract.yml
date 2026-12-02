@@ -14,17 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     name:
       'Extracts and prepares Signbank database data, bypassing asset processing'
-    environment: ${{ github.event.inputs.environment }}
+    environment: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v6
       - name: Export Signbank database
         run: |
-          if [[ "${{ github.event.inputs.environment }}" == "Production" ]]; then
+          if [[ "${{ inputs.environment }}" == "Production" ]]; then
             make build update_signbank_database
-          elif [[ "${{ github.event.inputs.environment }}" == "Prerelease" ]]; then
+          elif [[ "${{ inputs.environment }}" == "Prerelease" ]]; then
             make build update_signbank_prerelease_database
           else
-            echo "Unknown environment: ${{ github.event.inputs.environment }}"
+            echo "Unknown environment: ${{ inputs.environment }}"
             exit 1
           fi
         env:
@@ -34,7 +34,7 @@ jobs:
           SIGNBANK_WEB_READY_TAG_ID: ${{ vars.SIGNBANK_WEB_READY_TAG_ID }}
       - uses: ./.github/actions/release_database
         with:
-          environment: ${{ github.event.inputs.environment }}
+          environment: ${{ inputs.environment }}
           aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
           aws_region: ${{ vars.AWS_REGION }}
           aws_s3_bucket_name: ${{ secrets.AWS_S3_BUCKET_NAME }}

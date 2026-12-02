@@ -20,12 +20,12 @@ jobs:
     name:
       'Extracts and prepares Signbank database data, bypassing asset processing'
     # prettier-ignore
-    environment: ${{ github.event_name == 'schedule' && 'Production' || github.event.inputs.environment }}
+    environment: ${{ github.event_name == 'schedule' && 'Production' || inputs.environment }}
     env:
       # prettier-ignore
-      ENVIRONMENT: ${{ github.event_name == 'schedule' && 'Production' || github.event.inputs.environment }}
+      ENVIRONMENT: ${{ github.event_name == 'schedule' && 'Production' || inputs.environment }}
       # prettier-ignore
-      RELEASE_ASSETS: ${{ github.event_name == 'schedule' || github.event.inputs.release_assets }}
+      RELEASE_ASSETS: ${{ github.event_name == 'schedule' || inputs.release_assets }}
     steps:
       - name: Get current date
         if: env.RELEASE_ASSETS == 'true'
