@@ -1,0 +1,84 @@
+name: release assets
+description: 'Creates a new GitHub release for the native app assets'
+
+inputs:
+  date:
+    description: 'The date to mark the release as-of'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - run: tar -cf assets.tar.gz assets
+      shell: bash
+    - name: Create Release
+      id: create_release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # This token is provided by Actions, you do not need to create your own token
+      with:
+        tag_name: signbank-${{ inputs.date }}
+        release_name:
+          Monthly release of NZSL Signbank data as at ${{ inputs.date }}
+        body: |
+          Every quarter, the native dictionary applications are updated from the main
+          NZSL Dictionary from this release. If you wish to use a 'snapshot' of the dictionary,
+          these files may be useful.
+
+          NZSL Dictionary data is copyright Victoria University of Wellington. Use of this content
+          is subject to our terms: https://www.nzsl.nz/copyright/
+        draft: false
+        prerelease: false
+    - name: Upload Release Asset
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./assets.tar.gz
+        asset_name: assets.tar.gz
+        asset_content_type: application/gzip
+    - name: Upload Release Asset
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./nzsl.db
+        asset_name: nzsl.db
+        asset_content_type: application/vnd.sqlite3
+    - name: Upload Release Asset
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./nzsl.dat
+        asset_name: nzsl.dat
+        asset_content_type: text/plain
+    - name: Create LATEST_RELEASE_DATE file
+      shell: bash
+      run: echo "${{ inputs.date }}" > LATEST_RELEASE_DATE
+    - name: Configure git
+      shell: bash
+      run: |
+        git config --global user.name 'GitHub Actions'
+        git config --global user.email 'actions@github.com'
+    - name: Commit and push LATEST_RELEASE_DATE file
+      shell: bash
+      run: |
+        git add LATEST_RELEASE_DATE
+        git commit -m "Release ${{ inputs.date }}"
+        git push
+    - name: Report to Slack
+      if: always()
+      uses: rtCamp/action-slack-notify@v2
+      env:
+        SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+        SLACK_CHANNEL: ${{ secrets.SLACK_CHANNEL }}
+        SLACK_ICON: https://github.com/ackama.png?size=48
+        SLACK_USERNAME: 'Signbank Exporter'
+        SLACK_FOOTER: ''
+        SLACK_COLOR: ${{ job.status }}
+        SLACK_MESSAGE:
+          "${{ format('{0} job result: {1}', github.job, job.status) }}"
