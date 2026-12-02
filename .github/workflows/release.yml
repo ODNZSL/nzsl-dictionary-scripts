@@ -1,0 +1,55 @@
+on:
+  # Must be run manually
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to export Signbank data to'
+        type: environment
+        required: true
+      release_assets:
+        type: boolean
+  schedule:
+    # Run monthly at 1PM UTC (~ 1AM NZT)
+    - cron: 0 13 1 * *
+permissions:
+  id-token: write # This is required for requesting the JWT
+  contents: read # This is required for actions/checkout
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    name:
+      'Extracts and prepares Signbank database data, bypassing asset processing'
+    # prettier-ignore
+    environment: ${{ github.event_name == 'schedule' && 'Production' || github.event.inputs.environment }}
+    steps:
+      - name: Get current date
+        if: github.event_name == 'schedule' || inputs.release_assets
+        id: date
+        run: echo "date=$(date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+      - name: Export Signbank database
+        run: |
+          if [[ "${{ github.event.inputs.environment }}" == "Production" ]]; then
+            if [[ "${{ github.event.inputs.release_assets }}" == "true" ]]; then
+              make build update_signbank_assets
+            else
+              make build update_signbank_database
+            fi
+          elif [[ "${{ github.event.inputs.environment }}" == "Prerelease" ]]; then
+            make build update_signbank_prerelease_database
+          else
+            echo "Unknown environment: ${{ github.event.inputs.environment }}"
+            exit 1
+          fi
+        env:
+          SIGNBANK_HOST: ${{ secrets.SIGNBANK_HOST }}
+          SIGNBANK_USERNAME: ${{ secrets.SIGNBANK_USERNAME }}
+          SIGNBANK_PASSWORD: ${{ secrets.SIGNBANK_PASSWORD }}
+          SIGNBANK_WEB_READY_TAG_ID: ${{ vars.SIGNBANK_WEB_READY_TAG_ID }}
+      - uses: ./.github/actions/release_database
+        with:
+          environment: ${{ github.event.inputs.environment }}
+      - uses: ./.github/actions/release_assets
+        if: steps.date.outcome == 'success'
+        with:
+          date: ${{ steps.date.outputs.date }}
