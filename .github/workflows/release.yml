@@ -1,3 +1,5 @@
+name: Release
+
 on:
   # Must be run manually
   workflow_dispatch:
