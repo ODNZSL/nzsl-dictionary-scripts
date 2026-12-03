@@ -50,10 +50,12 @@ When adding new signs:
 
 1. Upload the videos and illustrations to Signbank, and tag the entries as
    `web ready: check`
-2. Run the `release` action for `Prerelease`, and check the signs on UAT
+2. [Run the `release` action](https://github.com/ODNZSL/nzsl-dictionary-scripts/actions/workflows/release.yml)
+   for `Prerelease`, and check the signs on UAT
 3. If everything looks right, change the tags to `web ready: passed` and make
    the videos public in Signbank
-4. Run the `release` action for `Production`
+4. [Run the `release` action](https://github.com/ODNZSL/nzsl-dictionary-scripts/actions/workflows/release.yml)
+   for `Production`
 
 When updating signs that are already public, update them in Signbank and then
 follow steps 2 and 4.
