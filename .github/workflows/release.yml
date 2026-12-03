@@ -56,6 +56,7 @@ jobs:
           SIGNBANK_PASSWORD: ${{ secrets.SIGNBANK_PASSWORD }}
           SIGNBANK_WEB_READY_TAG_ID: ${{ vars.SIGNBANK_WEB_READY_TAG_ID }}
       - uses: ./.github/actions/release_database
+        if: github.event_name != 'schedule'
         with:
           environment: ${{ env.ENVIRONMENT }}
           aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
