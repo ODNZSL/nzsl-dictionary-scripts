@@ -22,6 +22,7 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     name: 'Release Signbank data'
     # prettier-ignore
     environment: ${{ github.event_name == 'schedule' && 'Production' || inputs.environment }}
