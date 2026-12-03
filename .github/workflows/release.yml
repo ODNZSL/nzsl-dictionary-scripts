@@ -3,22 +3,26 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: 'Environment to export Signbank data to'
+        description:
+          "Prerelease: UAT, including entries tagged 'web ready: check'.
+          Production: live dictionary site."
         type: environment
         required: true
       release_assets:
+        description:
+          'Also create a GitHub release of the native app assets (for mobile app
+          updates). Production only.'
         type: boolean
   schedule:
     # Run monthly at 1PM UTC (~ 1AM NZT)
     - cron: 0 13 1 * *
 permissions:
   id-token: write # This is required for requesting the JWT
-  contents: write # This is required for actions/checkout
+  contents: write # This is required to create GitHub releases and push LATEST_RELEASE_DATE
 jobs:
   release:
     runs-on: ubuntu-latest
-    name:
-      'Extracts and prepares Signbank database data, bypassing asset processing'
+    name: 'Release Signbank data'
     # prettier-ignore
     environment: ${{ github.event_name == 'schedule' && 'Production' || inputs.environment }}
     env:

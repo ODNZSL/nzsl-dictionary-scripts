@@ -3,34 +3,35 @@ description: 'Releases a new version of the NZSL database'
 
 inputs:
   environment:
-    description: 'The date to mark the release as-of'
+    description:
+      'The GitHub environment being released to (Prerelease or Production)'
     required: true
   aws_role_arn:
-    description: ''
+    description: 'IAM role to assume for uploading to S3'
     required: true
   aws_region:
-    description: ''
+    description: 'AWS region of the S3 bucket'
     required: true
   aws_s3_bucket_name:
-    description: ''
+    description: 'S3 bucket to upload nzsl.db to'
     required: true
   aws_s3_deployment_path:
-    description: ''
+    description: 'Path within the S3 bucket to upload nzsl.db to'
     required: true
   aws_s3_deployment_acl:
-    description: ''
+    description: 'Canned ACL to apply to the uploaded nzsl.db'
     required: true
   heroku_dictionary_api_token:
-    description: ''
+    description: 'Heroku API token for the NZSL Dictionary app'
     required: true
   heroku_dictionary_app_name:
-    description: ''
+    description: 'Heroku app name of the NZSL Dictionary app'
     required: true
   heroku_share_api_token:
-    description: ''
+    description: 'Heroku API token for the NZSL Share app'
     required: true
   heroku_share_app_name:
-    description: ''
+    description: 'Heroku app name of the NZSL Share app'
     required: true
 
 runs:
