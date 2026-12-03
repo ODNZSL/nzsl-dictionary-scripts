@@ -3,7 +3,7 @@ on:
   # For now, this action remains available to be manually run.
   push:
     branches:
-      - "this-branch-does-not-exist-never-run"
+      - 'this-branch-does-not-exist-never-run'
   # schedule:
   # Run quarterly - Jan, Mar, Jun, Sept, at 1PM UTC (~ 1AM NZT)
   # - cron: 0 13 1 */3 *
@@ -25,7 +25,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # This token is provided by Actions, you do not need to create your own token
         with:
           tag_name: freelex-${{steps.date.outputs.date}}
-          release_name: Freelex quarterly release as at ${{steps.date.outputs.date}}
+          release_name:
+            Freelex quarterly release as at ${{steps.date.outputs.date}}
           body: |
             Every quarter, the native dictionary applications are updated from the main
             NZSL Dictionary from this release. If you wish to use a 'snapshot' of the dictionary,
