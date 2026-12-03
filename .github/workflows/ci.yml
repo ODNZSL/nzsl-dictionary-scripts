@@ -28,3 +28,14 @@ jobs:
         with:
           version: '0.17'
           args: 'format --check --diff'
+  prettier:
+    permissions:
+      contents: read # to fetch (actions/checkout)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+      - run: npx prettier --check .

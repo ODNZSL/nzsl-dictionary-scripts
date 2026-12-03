@@ -1,12 +1,15 @@
 # nzsl-scripts
 
-This repository holds scripts that are useful for the creation of the NZSL Android and iOS applications.
+This repository holds scripts that are useful for the creation of the NZSL
+Android and iOS applications.
 
 ## Quick access to assets
 
-An scheduled build runs monthly to produce the assets and data files for the NZSL Dictionary applications to use.
-If you are after these assets and are not interested in the absolute latest data, you can download these files without
-having to wait for them to build from the [Releases](https://github.com/odnzsl/nzsl-dictionary-scripts/releases) tab.
+An scheduled build runs monthly to produce the assets and data files for the
+NZSL Dictionary applications to use. If you are after these assets and are not
+interested in the absolute latest data, you can download these files without
+having to wait for them to build from the
+[Releases](https://github.com/odnzsl/nzsl-dictionary-scripts/releases) tab.
 
 ## Prerelease builds
 
@@ -18,8 +21,9 @@ our apps.
 
 ## Deployment
 
-This tool contains a number of [Github Actions](/actions) which can be manually run by repository administrators
-to update the dictionary data used by [NZSL Share](https://nzslshare.nz) and the [NZSL Dictionary](https://nzsl.nz).
+This tool contains a number of [Github Actions](/actions) which can be manually
+run by repository administrators to update the dictionary data used by
+[NZSL Share](https://nzslshare.nz) and the [NZSL Dictionary](https://nzsl.nz).
 
 The deployment process is:
 
@@ -44,15 +48,18 @@ to the appropriate project vault.
 
 ## Build - Docker
 
-A Dockerfile is provided in this repository to make it easier to run the scripts. A Makefile is provided with
-some very simple commands to build and run the image.
+A Dockerfile is provided in this repository to make it easier to run the
+scripts. A Makefile is provided with some very simple commands to build and run
+the image.
 
-You can run `make build update_assets` to build the Docker image and then generate the assets and database files.
-Expect this process to take between 2 and 4 hours.
+You can run `make build update_assets` to build the Docker image and then
+generate the assets and database files. Expect this process to take between 2
+and 4 hours.
 
 ## Build - Non-Docker
 
-To build without Docker, there are some dependencies you will need to have available on your PATH.
+To build without Docker, there are some dependencies you will need to have
+available on your PATH.
 
 ### python3
 
@@ -106,15 +113,17 @@ cd /path/to/this/repo
 python3 ./build-assets-from-signbank.py
 ```
 
-Expect this process to take between 2 and 4 hours. A valid Signbank user account is required and may be configured via the following environment variables:
+Expect this process to take between 2 and 4 hours. A valid Signbank user account
+is required and may be configured via the following environment variables:
 
-* `DEFAULT_SIGNBANK_HOST`
-* `SIGNBANK_USERNAME`
-* `SIGNBANK_PASSWORD`
+- `DEFAULT_SIGNBANK_HOST`
+- `SIGNBANK_USERNAME`
+- `SIGNBANK_PASSWORD`
 
 ## build-assets-from-signbank.py
 
-This is a holistic script that performs all the steps needed to get all the necessary assets from the NZSL Signbank server. It does a number of steps:
+This is a holistic script that performs all the steps needed to get all the
+necessary assets from the NZSL Signbank server. It does a number of steps:
 
 - Step 1: Fetching the latest signs from Signbank
 - Step 2: Fetching images from Signbank
@@ -126,32 +135,36 @@ This is a holistic script that performs all the steps needed to get all the nece
 - Step 6b: Shrink images for distribution
 - Step 7: Cleanup (optional, requires -c flag)
 
-At the end of this process, you will find pictures (diagrams + search thumbnails), in the 'assets/` folder, and the
-application databases in 'nzsl.dat' and 'nzsl.db'. The content of the two data files is the same, but they represent the
-data in different formats.
+At the end of this process, you will find pictures (diagrams + search
+thumbnails), in the 'assets/` folder, and the application databases in
+'nzsl.dat' and 'nzsl.db'. The content of the two data files is the same, but
+they represent the data in different formats.
 
 This script can be passed the following options:
 
-* `--skip-assets`: The sign data will be extracted, but not assets. This
+- `--skip-assets`: The sign data will be extracted, but not assets. This
   substantially speeds up the export process, much of which is concerned with
   image resizing and transformation.
-* `--cleanup`: Remove the exported files as soon as the script completes
-* `--prerelease`: Export signs that are in the web-ready: check stage. This is
+- `--cleanup`: Remove the exported files as soon as the script completes
+- `--prerelease`: Export signs that are in the web-ready: check stage. This is
   determined by the `SIGNBANK_WEB_READY_TAG_ID` environmnent variable.
 
 ## signbank.py
 
-Helper functions to interact with Signbank, DSRU's editorial system for managing the dictionary.
+Helper functions to interact with Signbank, DSRU's editorial system for managing
+the dictionary.
 
 ## image_processing.py
 
-Helper functions to resize, compress and otherwise transform sign illustrations for app use.
+Helper functions to resize, compress and otherwise transform sign illustrations
+for app use.
 
 ## freelex.py
 
-Helper functions to interact with freelex and modify the files on the local file system. Deprecated and unused, this file is kept for historical reference only.
-
+Helper functions to interact with freelex and modify the files on the local file
+system. Deprecated and unused, this file is kept for historical reference only.
 
 ## build-assets-from-freelex.py
 
-Prior extraction script for the previous NZSL editorial system, Freelex. Deprecated and unused, this file is kept for historical reference only.
+Prior extraction script for the previous NZSL editorial system, Freelex.
+Deprecated and unused, this file is kept for historical reference only.
