@@ -1,0 +1,68 @@
+name: release database
+description: 'Releases a new version of the NZSL database'
+
+inputs:
+  environment:
+    description:
+      'The GitHub environment being released to (Prerelease or Production)'
+    required: true
+  aws_role_arn:
+    description: 'IAM role to assume for uploading to S3'
+    required: true
+  aws_region:
+    description: 'AWS region of the S3 bucket'
+    required: true
+  aws_s3_bucket_name:
+    description: 'S3 bucket to upload nzsl.db to'
+    required: true
+  aws_s3_deployment_path:
+    description: 'Path within the S3 bucket to upload nzsl.db to'
+    required: true
+  aws_s3_deployment_acl:
+    description: 'Canned ACL to apply to the uploaded nzsl.db'
+    required: true
+  heroku_dictionary_api_token:
+    description: 'Heroku API token for the NZSL Dictionary app'
+    required: true
+  heroku_dictionary_app_name:
+    description: 'Heroku app name of the NZSL Dictionary app'
+    required: true
+  heroku_share_api_token:
+    description: 'Heroku API token for the NZSL Share app'
+    required: true
+  heroku_share_app_name:
+    description: 'Heroku app name of the NZSL Share app'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Configure AWS Credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: '${{ inputs.aws_role_arn }}'
+        role-session-name: nzsl-dictionary-scripts-extract
+        aws-region: '${{ inputs.aws_region }}'
+    - name: Upload nzsl.db to S3
+      shell: bash
+      run: |
+        aws s3 cp ./nzsl.db s3://${{ inputs.aws_s3_bucket_name }}/${{ inputs.aws_s3_deployment_path }}/nzsl.db --acl ${{ inputs.aws_s3_deployment_acl }}
+    - name: Upload nzsl.db
+      if: inputs.environment == 'Production'
+      uses: actions/upload-artifact@v4
+      with:
+        name: nzsl.db
+        path: ./nzsl.db
+    - name: Upload nzsl.dat
+      if: inputs.environment == 'Production'
+      uses: actions/upload-artifact@v4
+      with:
+        name: nzsl.dat
+        path: ./nzsl.dat
+    - run: curl https://cli-assets.heroku.com/install-ubuntu.sh | sh
+      shell: bash
+    - name: Restart Heroku application(s)
+      shell: bash
+      run: |
+        HEROKU_API_KEY=${{ inputs.heroku_dictionary_api_token }} heroku restart --app ${{ inputs.heroku_dictionary_app_name }}
+        HEROKU_API_KEY=${{ inputs.heroku_share_api_token }} heroku restart --app ${{ inputs.heroku_share_app_name }}

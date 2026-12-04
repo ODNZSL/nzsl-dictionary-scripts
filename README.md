@@ -1,45 +1,63 @@
 # nzsl-scripts
 
 This repository holds scripts that are useful for the creation of the NZSL
-Android and iOS applications.
+[Android](https://github.com/ODNZSL/nzsl-dictionary-android) and
+[iOS](https://github.com/ODNZSL/nzsl-dictionary-ios) applications.
 
 ## Quick access to assets
 
-An scheduled build runs monthly to produce the assets and data files for the
-NZSL Dictionary applications to use. If you are after these assets and are not
+The assets and data files used by the NZSL Dictionary applications are built
+monthy by a scheduled workflow. If you are after these assets and are not
 interested in the absolute latest data, you can download these files without
 having to wait for them to build from the
 [Releases](https://github.com/odnzsl/nzsl-dictionary-scripts/releases) tab.
 
-## Prerelease builds
+## Releasing
 
-Aside from scheduled releases, prerelease builds may occasionally be run. This
-build extracts sign data, but does not process assets like sign illustrations or
-videos. Prerelease data is not published as a Github release or as build
-artifacts, but is used to allow data to be checked in prerelease environments of
-our apps.
+Sign data is released by the [`release`](.github/workflows/release.yml) Github
+Action, which updates the dictionary data used by
+[NZSL Share](https://nzslshare.nz) and the [NZSL Dictionary](https://nzsl.nz),
+and provides the assets that are bundled into the NZSL
+[Android](https://github.com/ODNZSL/nzsl-dictionary-android) and
+[iOS](https://github.com/ODNZSL/nzsl-dictionary-ios) applications.
 
-## Deployment
+This workflow runs monthly, and can be run manually by repository
+administrators.
 
-This tool contains a number of [Github Actions](/actions) which can be manually
-run by repository administrators to update the dictionary data used by
-[NZSL Share](https://nzslshare.nz) and the [NZSL Dictionary](https://nzsl.nz).
+When run manually, it takes two inputs:
 
-The deployment process is:
+- `environment`: where the database is released to
+  - `Prerelease`: the UAT environments of our apps. Includes signs tagged
+    `web ready: check` in Signbank, so they can be checked before being made
+    generally available
+  - `Production`: the live NZSL Share and NZSL Dictionary sites. Only includes
+    signs that are public in Signbank
+- `release_assets`: also create a Github release of the native app assets. Only
+  applies to `Production`. This processes all sign illustrations, and takes
+  around 1.5 to 2 hours rather than a couple of minutes
 
-1. Download the sign data from Signbank, and process it into a SQLite database
-2. Upload the SQLite database to an S3 bucket. This requires a role ARN, bucket
-   name, and deployment ACL, which are specified as repository secrets and
-   provisioned by https://github.com/odnzsl/nzsl-infrastructure.
-3. Restarts the Heroku applications (these applications download the latest sign
-   data on boot using a presigned URL). This requires a valid Heroku app name
-   and API token to be configured, which are specified as repository secrets.
-4. If the database being exported is a production release, the SQLite and .dat
-   files produced are attached to the build as artifacts. Prerelease data is not
-   available for download from the build and is limited for Prerelease app use
-   (we use prereleases to perform a final check of data before publishing, but
-   this sign data is not available for general use until this check is completed
-   and the sign is published)
+| Run                                     | Database released to | Native app assets released |
+| --------------------------------------- | -------------------- | -------------------------- |
+| Manual, `Prerelease`                    | UAT                  | No                         |
+| Manual, `Production`                    | Live sites           | No                         |
+| Manual, `Production` + `release_assets` | Live sites           | Yes                        |
+| Monthly schedule                        | Not released         | Yes                        |
+
+The monthly run does not release the database to the live sites, so changes in
+Signbank are only released when someone runs the workflow manually.
+
+### How it works
+
+- The Heroku applications download the latest sign data from S3 on boot using a
+  presigned URL, so releasing the database uploads it to S3 and then restarts
+  them
+- The S3 bucket, role ARN, and deployment ACL are provisioned by
+  https://github.com/odnzsl/nzsl-infrastructure
+- `Production` releases attach the SQLite database and .dat file to the build as
+  artifacts. `Prerelease` data is not available for download from the build, as
+  it includes signs that have not yet been checked
+- Native app asset releases are tagged `signbank-<date>`, and the date of the
+  latest release is committed to `LATEST_RELEASE_DATE`
 
 Configuration and secrets required for the deployment are managed by
 [Ackama](https://ackama.com). If you are a Ackama staff member and require
