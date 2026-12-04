@@ -33,8 +33,8 @@ jobs:
             NZSL Dictionary from this release. If you wish to use a 'snapshot' of the dictionary,
             these files may be useful.
 
-            NZSL Dictionary data by Deaf Studies Research Unit, Victoria University of Wellington is licensed under
-            a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+            NZSL Dictionary data is copyright Victoria University of Wellington. Use of this content
+            is subject to our terms: https://www.nzsl.nz/copyright/
           draft: false
           prerelease: false
       - name: Upload Release Asset
