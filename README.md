@@ -1,7 +1,8 @@
 # nzsl-scripts
 
 This repository holds scripts that are useful for the creation of the NZSL
-Android and iOS applications.
+[Android](https://github.com/ODNZSL/nzsl-dictionary-android) and
+[iOS](https://github.com/ODNZSL/nzsl-dictionary-ios) applications.
 
 ## Quick access to assets
 
@@ -16,8 +17,9 @@ having to wait for them to build from the
 Sign data is released by the [`release`](.github/workflows/release.yml) Github
 Action, which updates the dictionary data used by
 [NZSL Share](https://nzslshare.nz) and the [NZSL Dictionary](https://nzsl.nz),
-and provides the assets that are bundled into the NZSL Android and iOS
-applications.
+and provides the assets that are bundled into the NZSL
+[Android](https://github.com/ODNZSL/nzsl-dictionary-android) and
+[iOS](https://github.com/ODNZSL/nzsl-dictionary-ios) applications.
 
 This workflow runs monthly, and can be run manually by repository
 administrators.
