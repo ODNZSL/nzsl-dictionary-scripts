@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  # Must be run manually
+  workflow_dispatch:
+    inputs:
+      environment:
+        description:
+          "Prerelease: UAT, including entries tagged 'web ready: check'.
+          Production: live dictionary site."
+        type: environment
+        required: true
+      release_assets:
+        description:
+          'Also create a GitHub release of the native app assets (for mobile app
+          updates). Production only.'
+        type: boolean
+  schedule:
+    # Run monthly at 1PM UTC (~ 1AM NZT)
+    - cron: 0 13 1 * *
+permissions:
+  id-token: write # This is required for requesting the JWT
+  contents: write # This is required to create GitHub releases and push LATEST_RELEASE_DATE
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    name: 'Release Signbank data'
+    # prettier-ignore
+    environment: ${{ github.event_name == 'schedule' && 'Production' || inputs.environment }}
+    env:
+      # prettier-ignore
+      ENVIRONMENT: ${{ github.event_name == 'schedule' && 'Production' || inputs.environment }}
+      # prettier-ignore
+      RELEASE_ASSETS: ${{ github.event_name == 'schedule' || (inputs.environment == 'Production' && inputs.release_assets) }}
+    steps:
+      - name: Get current date
+        if: env.RELEASE_ASSETS == 'true'
+        id: date
+        run: echo "date=$(date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+      - name: Export Signbank database
+        run: |
+          if [[ "$ENVIRONMENT" == "Production" ]]; then
+            if [[ "$RELEASE_ASSETS" == "true" ]]; then
+              make build update_signbank_assets
+            else
+              make build update_signbank_database
+            fi
+          elif [[ "$ENVIRONMENT" == "Prerelease" ]]; then
+            make build update_signbank_prerelease_database
+          else
+            echo "Unknown environment: $ENVIRONMENT"
+            exit 1
+          fi
+        env:
+          SIGNBANK_HOST: ${{ secrets.SIGNBANK_HOST }}
+          SIGNBANK_USERNAME: ${{ secrets.SIGNBANK_USERNAME }}
+          SIGNBANK_PASSWORD: ${{ secrets.SIGNBANK_PASSWORD }}
+          SIGNBANK_WEB_READY_TAG_ID: ${{ vars.SIGNBANK_WEB_READY_TAG_ID }}
+      - uses: ./.github/actions/release_database
+        if: github.event_name != 'schedule'
+        with:
+          environment: ${{ env.ENVIRONMENT }}
+          aws_role_arn: ${{ secrets.AWS_ROLE_ARN }}
+          aws_region: ${{ vars.AWS_REGION }}
+          aws_s3_bucket_name: ${{ secrets.AWS_S3_BUCKET_NAME }}
+          aws_s3_deployment_path: ${{ secrets.AWS_S3_DEPLOYMENT_PATH }}
+          aws_s3_deployment_acl: ${{ secrets.AWS_S3_DEPLOYMENT_ACL }}
+          heroku_dictionary_api_token:
+            ${{ secrets.HEROKU_DICTIONARY_API_TOKEN }}
+          heroku_dictionary_app_name: ${{ secrets.HEROKU_DICTIONARY_APP_NAME }}
+          heroku_share_api_token: ${{ secrets.HEROKU_SHARE_API_TOKEN }}
+          heroku_share_app_name: ${{ secrets.HEROKU_SHARE_APP_NAME }}
+      - uses: ./.github/actions/release_assets
+        if: steps.date.outcome == 'success'
+        with:
+          date: ${{ steps.date.outputs.date }}
+      - name: Report to Slack
+        if: always() && steps.date.outcome == 'success'
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          SLACK_CHANNEL: ${{ secrets.SLACK_CHANNEL }}
+          SLACK_ICON: https://github.com/ackama.png?size=48
+          SLACK_USERNAME: 'Signbank Exporter'
+          SLACK_FOOTER: ''
+          SLACK_COLOR: ${{ job.status }}
+          SLACK_MESSAGE:
+            "${{ format('{0} job result: {1}', github.job, job.status) }}"
