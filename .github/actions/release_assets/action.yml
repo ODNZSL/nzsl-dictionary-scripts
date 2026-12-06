@@ -31,7 +31,9 @@ runs:
         EOF
     - name: Create LATEST_RELEASE_DATE file
       shell: bash
-      run: echo "${{ inputs.date }}" > LATEST_RELEASE_DATE
+      env:
+        DATE: ${{ inputs.date }}
+      run: echo "$DATE" > LATEST_RELEASE_DATE
     - name: Configure git
       shell: bash
       run: |
@@ -39,7 +41,9 @@ runs:
         git config --global user.email 'actions@github.com'
     - name: Commit and push LATEST_RELEASE_DATE file
       shell: bash
+      env:
+        DATE: ${{ inputs.date }}
       run: |
         git add LATEST_RELEASE_DATE
-        git commit -m "Release ${{ inputs.date }}"
+        git commit -m "Release $DATE"
         git push
