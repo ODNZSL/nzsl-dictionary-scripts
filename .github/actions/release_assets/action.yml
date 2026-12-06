@@ -29,11 +29,6 @@ runs:
         NZSL Dictionary data is copyright Victoria University of Wellington. Use of this content
         is subject to our terms: https://www.nzsl.nz/copyright/
         EOF
-    - name: Create LATEST_RELEASE_DATE file
-      shell: bash
-      env:
-        DATE: ${{ inputs.date }}
-      run: echo "$DATE" > LATEST_RELEASE_DATE
     - name: Configure git
       shell: bash
       run: |
@@ -44,6 +39,7 @@ runs:
       env:
         DATE: ${{ inputs.date }}
       run: |
+        echo "$DATE" > LATEST_RELEASE_DATE
         git add LATEST_RELEASE_DATE
         git commit -m "Release $DATE"
         git push
