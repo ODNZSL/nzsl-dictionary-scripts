@@ -18,11 +18,16 @@ on:
   schedule:
     # Run monthly at 1PM UTC (~ 1AM NZT)
     - cron: 0 13 1 * *
-permissions:
-  id-token: write # This is required for requesting the JWT
-  contents: write # This is required to create GitHub releases and push LATEST_RELEASE_DATE
+
+# Restrict jobs in this workflow to have no permissions by default; permissions
+# should be granted per job as needed using a dedicated `permissions` block
+permissions: {}
+
 jobs:
   release:
+    permissions:
+      id-token: write # This is required for requesting the JWT
+      contents: write # This is required to create GitHub releases and push LATEST_RELEASE_DATE
     runs-on: ubuntu-latest
     timeout-minutes: 180
     name: 'Release Signbank data'
