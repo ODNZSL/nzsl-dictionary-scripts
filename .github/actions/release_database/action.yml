@@ -59,10 +59,21 @@ runs:
       with:
         name: nzsl.dat
         path: ./nzsl.dat
-    - run: curl https://cli-assets.heroku.com/install-ubuntu.sh | sh
-      shell: bash
     - name: Restart Heroku application(s)
       shell: bash
+      env:
+        HEROKU_DICTIONARY_API_TOKEN: ${{ inputs.heroku_dictionary_api_token }}
+        HEROKU_DICTIONARY_APP_NAME: ${{ inputs.heroku_dictionary_app_name }}
+        HEROKU_SHARE_API_TOKEN: ${{ inputs.heroku_share_api_token }}
+        HEROKU_SHARE_APP_NAME: ${{ inputs.heroku_share_app_name }}
       run: |
-        HEROKU_API_KEY=${{ inputs.heroku_dictionary_api_token }} heroku restart --app ${{ inputs.heroku_dictionary_app_name }}
-        HEROKU_API_KEY=${{ inputs.heroku_share_api_token }} heroku restart --app ${{ inputs.heroku_share_app_name }}
+        # https://devcenter.heroku.com/articles/platform-api-reference#dyno-restart-all
+        restart() {
+          curl --fail-with-body --silent --show-error \
+            -X DELETE "https://api.heroku.com/apps/$1/dynos" \
+            -H "Accept: application/vnd.heroku+json; version=3" \
+            -H "Authorization: Bearer $2"
+        }
+
+        restart "$HEROKU_DICTIONARY_APP_NAME" "$HEROKU_DICTIONARY_API_TOKEN"
+        restart "$HEROKU_SHARE_APP_NAME" "$HEROKU_SHARE_API_TOKEN"
