@@ -11,51 +11,24 @@ runs:
   steps:
     - run: tar -cf assets.tar.gz assets
       shell: bash
-    - name: Create Release
-      id: create_release
-      uses: actions/create-release@v1
+    - name: Create release
+      shell: bash
       env:
-        GITHUB_TOKEN: ${{ github.token }} # This token is provided by Actions, you do not need to create your own token
-      with:
-        tag_name: signbank-${{ inputs.date }}
-        release_name:
-          Monthly release of NZSL Signbank data as at ${{ inputs.date }}
-        body: |
-          Every quarter, the native dictionary applications are updated from the main
-          NZSL Dictionary from this release. If you wish to use a 'snapshot' of the dictionary,
-          these files may be useful.
+        GH_TOKEN: ${{ github.token }}
+        DATE: ${{ inputs.date }}
+      run: |
+        gh release create "signbank-$DATE" \
+          --target "$GITHUB_SHA" \
+          --title "Monthly release of NZSL Signbank data as at $DATE" \
+          --notes-file - \
+          assets.tar.gz nzsl.db nzsl.dat <<'EOF'
+        Every quarter, the native dictionary applications are updated from the main
+        NZSL Dictionary from this release. If you wish to use a 'snapshot' of the dictionary,
+        these files may be useful.
 
-          NZSL Dictionary data is copyright Victoria University of Wellington. Use of this content
-          is subject to our terms: https://www.nzsl.nz/copyright/
-        draft: false
-        prerelease: false
-    - name: Upload Release Asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./assets.tar.gz
-        asset_name: assets.tar.gz
-        asset_content_type: application/gzip
-    - name: Upload Release Asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./nzsl.db
-        asset_name: nzsl.db
-        asset_content_type: application/vnd.sqlite3
-    - name: Upload Release Asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./nzsl.dat
-        asset_name: nzsl.dat
-        asset_content_type: text/plain
+        NZSL Dictionary data is copyright Victoria University of Wellington. Use of this content
+        is subject to our terms: https://www.nzsl.nz/copyright/
+        EOF
     - name: Create LATEST_RELEASE_DATE file
       shell: bash
       run: echo "${{ inputs.date }}" > LATEST_RELEASE_DATE
