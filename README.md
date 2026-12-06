@@ -176,13 +176,3 @@ the dictionary.
 
 Helper functions to resize, compress and otherwise transform sign illustrations
 for app use.
-
-## freelex.py
-
-Helper functions to interact with freelex and modify the files on the local file
-system. Deprecated and unused, this file is kept for historical reference only.
-
-## build-assets-from-freelex.py
-
-Prior extraction script for the previous NZSL editorial system, Freelex.
-Deprecated and unused, this file is kept for historical reference only.
