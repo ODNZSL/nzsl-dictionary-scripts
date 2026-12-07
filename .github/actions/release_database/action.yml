@@ -50,7 +50,7 @@ runs:
         AWS_S3_DEPLOYMENT_PATH: ${{ inputs.aws_s3_deployment_path }}
         AWS_S3_DEPLOYMENT_ACL: ${{ inputs.aws_s3_deployment_acl }}
       run: |
-        aws s3 cp ./nzsl.db s3://$AWS_S3_BUCKET_NAME/$AWS_S3_DEPLOYMENT_PATH/nzsl.db --acl $AWS_S3_DEPLOYMENT_ACL
+        aws s3 cp ./nzsl.db "s3://$AWS_S3_BUCKET_NAME/$AWS_S3_DEPLOYMENT_PATH/nzsl.db" --acl "$AWS_S3_DEPLOYMENT_ACL"
     - name: Upload nzsl.db
       if: inputs.environment == 'Production'
       uses: actions/upload-artifact@v4
