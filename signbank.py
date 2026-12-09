@@ -37,12 +37,11 @@ def signbank_session():
   return s
 
 
-def get_from_s3(key):
+def fetch_file(url):
   """
-  Makes a GET request to S3, retrying a few times if it errors
-  or if the connection is broken before giving up entirely
+  GETs a file, retrying a few times if it errors or if the connection is broken
 
-  :param key:
+  :param url:
   :return:
   """
   s = requests.Session()
@@ -53,7 +52,7 @@ def get_from_s3(key):
   # with a valid HTTP request, but they won't handle when the connection is just
   # broken, so we also have to explicitly catch protocol errors to attempt a retry
   try:
-    response = s.get(key)
+    response = s.get(url)
 
     response.raise_for_status()
 
@@ -61,7 +60,7 @@ def get_from_s3(key):
   except (ProtocolError, ChunkedEncodingError):
     print('(had to retry get)', end=' ')
     time.sleep(2)  # Wait a couple of seconds before retrying
-    return get_from_s3(key)
+    return fetch_file(url)
 
 
 ##########################
@@ -144,7 +143,7 @@ def fetch_gloss_assets(data, database_filename, output_folder, download=True):
     # We don't need to download videos, just know where they are
     if download and filename.endswith('.png'):
       if download and not os.path.exists(filename):
-        asset_request = get_from_s3(entry['Videofile'])
+        asset_request = fetch_file(entry['Videofile'])
         with open(filename, 'wb') as asset_file:
           asset_file.write(asset_request.content)
         print('downloaded', end=', ')
