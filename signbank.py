@@ -4,6 +4,7 @@ import re
 import shutil
 import sqlite3
 import time
+from contextlib import closing
 
 import requests
 from datetime import datetime
@@ -194,6 +195,12 @@ def fetch_gloss_assets(data, database_filename, output_folder, download=True):
     print('added to database')
 
   db.commit()
+  db.close()
+
+
+def clean_field(value):
+  """Trim a field and replace embedded delimiters with a space."""
+  return re.sub(r'[\t\r\n]+', ' ', (value or '').strip())
 
 
 # Modify filenames to match the Android requirements (lowercase a-z and _ only)
@@ -201,7 +208,8 @@ def fetch_gloss_assets(data, database_filename, output_folder, download=True):
 
 
 def normalize_asset_filename(filename):
-  normalized_filename = filename.replace('-', '_').lower()
+  # Use the same name on disk, in SQLite and in the Android export.
+  normalized_filename = clean_field(filename).replace('-', '_').lower()
   num_of_periods = normalized_filename.count('.')
   if num_of_periods > 1:
     normalized_filename = normalized_filename.replace('.', '_', num_of_periods - 1)
@@ -217,24 +225,19 @@ def normalize_asset_filename(filename):
 
 
 def write_datfile(database_filename, dat_file_filename):
-  db = sqlite3.connect(database_filename)
-  db.row_factory = sqlite3.Row
-  with open(dat_file_filename, 'w') as f:
-    for row in db.execute('SELECT * FROM words'):
-      print(
-        '\t'.join(
-          [
-            row['gloss'] or '',
-            row['minor'] or '',
-            row['maori'] or '',
-            row['picture'] or '',
-            row['video'] or '',
-            row['handshape'] or '',
-            row['location'],
-          ]
-        ),
-        file=f,
-      )
+  query = (
+    'SELECT id, gloss, minor, maori, picture, video, handshape, location FROM words'
+  )
+  with closing(sqlite3.connect(database_filename)) as db:
+    with open(dat_file_filename, 'w', encoding='utf-8') as f:
+      for word_id, *values in db.execute(query):
+        # Android reads one line per word and splits it on tabs.
+        fields = [clean_field(value) for value in values]
+        # Android expects every word to have a nonempty gloss.
+        if not fields[0]:
+          print(f'WARNING: word {word_id} left out of {dat_file_filename} - no gloss')
+          continue
+        print('\t'.join(fields), file=f)
 
 
 # The SQLite database is used by all primary applications other than the Android application.
