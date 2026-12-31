@@ -4,6 +4,7 @@ import re
 import shutil
 import sqlite3
 import time
+from contextlib import closing
 
 import requests
 from datetime import datetime
@@ -217,24 +218,13 @@ def normalize_asset_filename(filename):
 
 
 def write_datfile(database_filename, dat_file_filename):
-  db = sqlite3.connect(database_filename)
-  db.row_factory = sqlite3.Row
-  with open(dat_file_filename, 'w') as f:
-    for row in db.execute('SELECT * FROM words'):
-      print(
-        '\t'.join(
-          [
-            row['gloss'] or '',
-            row['minor'] or '',
-            row['maori'] or '',
-            row['picture'] or '',
-            row['video'] or '',
-            row['handshape'] or '',
-            row['location'],
-          ]
-        ),
-        file=f,
-      )
+  query = 'SELECT gloss, minor, maori, picture, video, handshape, location FROM words'
+  with closing(sqlite3.connect(database_filename)) as db:
+    with open(dat_file_filename, 'w', encoding='utf-8') as f:
+      for row in db.execute(query):
+        # Android reads one line per word and splits it on tabs.
+        fields = (re.sub(r'[\t\r\n]+', ' ', (value or '').strip()) for value in row)
+        print('\t'.join(fields), file=f)
 
 
 # The SQLite database is used by all primary applications other than the Android application.
